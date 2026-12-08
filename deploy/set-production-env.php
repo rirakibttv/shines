@@ -13,7 +13,7 @@ if ($contents === false) {
 }
 
 $settings = [
-    'APP_NAME' => 'Amigo Shines',
+    'APP_NAME' => '"Amigo Shines"',
     'APP_ENV' => 'production',
     'APP_DEBUG' => 'false',
     'APP_URL' => 'https://www.amigoshines.com',

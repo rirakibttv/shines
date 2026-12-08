@@ -5,6 +5,7 @@ APP_DIR="/home/amigo/shines-app"
 WEB_ROOT="/home/amigo/public_html"
 BRANCH="main"
 PHP="/opt/alt/php84/usr/bin/php"
+PHAR_EXTENSION="/opt/alt/php84/usr/lib64/php/modules/phar.so"
 COMPOSER_PHAR="/home/amigo/.local/bin/composer.phar"
 DEPLOYED_FILE="$APP_DIR/storage/app/.deployed-commit"
 
@@ -47,7 +48,7 @@ fi
 
 "$PHP" "$APP_DIR/deploy/set-production-env.php" "$APP_DIR/.env"
 
-"$PHP" "$COMPOSER_PHAR" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+"$PHP" -d "extension=$PHAR_EXTENSION" "$COMPOSER_PHAR" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 "$PHP" artisan migrate --force
 if [[ ! -f "$DEPLOYED_FILE" ]]; then
     "$PHP" artisan db:seed --force

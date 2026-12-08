@@ -36,7 +36,7 @@ if [[ ! -f "$COMPOSER_PHAR" ]]; then
     expected_sig="$(curl --fail --silent --show-error --location https://composer.github.io/installer.sig)"
     actual_sig="$(sha384sum "$installer" | awk '{print $1}')"
     [[ "$expected_sig" == "$actual_sig" ]] || { echo 'Composer installer signature check failed.' >&2; exit 1; }
-    "$PHP" "$installer" --install-dir="$(dirname "$COMPOSER_PHAR")" --filename=composer.phar --quiet
+    "$PHP" -d "extension=$PHAR_EXTENSION" "$installer" --install-dir="$(dirname "$COMPOSER_PHAR")" --filename=composer.phar --quiet
     rm -f "$installer"
     trap - EXIT
 fi

@@ -12,6 +12,15 @@ XMLWRITER_EXTENSION="/opt/alt/php84/usr/lib64/php/modules/xmlwriter.so"
 COMPOSER_PHAR="/home/amigo/.local/bin/composer.phar"
 DEPLOYED_FILE="$APP_DIR/storage/app/.deployed-commit"
 
+run_php() {
+    "$PHP" \
+        -d "extension=$PHAR_EXTENSION" \
+        -d "extension=$DOM_EXTENSION" \
+        -d "extension=$FILEINFO_EXTENSION" \
+        -d "extension=$XMLWRITER_EXTENSION" \
+        "$@"
+}
+
 mkdir -p "$(dirname "$COMPOSER_PHAR")"
 
 if [[ ! -d "$APP_DIR/.git" ]]; then
@@ -39,7 +48,7 @@ if [[ ! -f "$COMPOSER_PHAR" ]]; then
     expected_sig="$(curl --fail --silent --show-error --location https://composer.github.io/installer.sig)"
     actual_sig="$(sha384sum "$installer" | awk '{print $1}')"
     [[ "$expected_sig" == "$actual_sig" ]] || { echo 'Composer installer signature check failed.' >&2; exit 1; }
-    "$PHP" -d "extension=$PHAR_EXTENSION" "$installer" --install-dir="$(dirname "$COMPOSER_PHAR")" --filename=composer.phar --quiet
+    run_php "$installer" --install-dir="$(dirname "$COMPOSER_PHAR")" --filename=composer.phar --quiet
     rm -f "$installer"
     trap - EXIT
 fi
@@ -49,16 +58,18 @@ if [[ ! -f "$APP_DIR/.env" ]]; then
     exit 1
 fi
 
-"$PHP" "$APP_DIR/deploy/set-production-env.php" "$APP_DIR/.env"
+run_php "$APP_DIR/deploy/set-production-env.php" "$APP_DIR/.env"
 
-"$PHP" -d "extension=$PHAR_EXTENSION" -d "extension=$DOM_EXTENSION" -d "extension=$FILEINFO_EXTENSION" -d "extension=$XMLWRITER_EXTENSION" "$COMPOSER_PHAR" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-"$PHP" artisan migrate --force
+run_php "$COMPOSER_PHAR" install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts
+run_php artisan package:discover --ansi
+run_php artisan vendor:publish --tag=laravel-assets --ansi --force
+run_php artisan migrate --force
 if [[ ! -f "$DEPLOYED_FILE" ]]; then
-    "$PHP" artisan db:seed --force
+    run_php artisan db:seed --force
 fi
-"$PHP" artisan config:cache
-"$PHP" artisan route:cache
-"$PHP" artisan view:cache
+run_php artisan config:cache
+run_php artisan route:cache
+run_php artisan view:cache
 
 mkdir -p "$WEB_ROOT"
 cp -a "$APP_DIR/public/." "$WEB_ROOT/"

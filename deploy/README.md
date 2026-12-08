@@ -16,4 +16,4 @@ Use this cron command with a one-minute interval:
 bash /home/amigo/shines-app/deploy/cpanel-pull.sh >> /home/amigo/shines-deploy.log 2>&1
 ```
 
-The deployment uses PHP 8.3 for CLI and the per-directory LiteSpeed handler.
+The deployment uses PHP 8.4 for CLI and the per-directory LiteSpeed handler.

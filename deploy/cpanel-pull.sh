@@ -6,6 +6,8 @@ WEB_ROOT="/home/amigo/public_html"
 BRANCH="main"
 PHP="/opt/alt/php84/usr/bin/php"
 PHAR_EXTENSION="/opt/alt/php84/usr/lib64/php/modules/phar.so"
+DOM_EXTENSION="/opt/alt/php84/usr/lib64/php/modules/dom.so"
+FILEINFO_EXTENSION="/opt/alt/php84/usr/lib64/php/modules/fileinfo.so"
 COMPOSER_PHAR="/home/amigo/.local/bin/composer.phar"
 DEPLOYED_FILE="$APP_DIR/storage/app/.deployed-commit"
 
@@ -48,7 +50,7 @@ fi
 
 "$PHP" "$APP_DIR/deploy/set-production-env.php" "$APP_DIR/.env"
 
-"$PHP" -d "extension=$PHAR_EXTENSION" "$COMPOSER_PHAR" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+"$PHP" -d "extension=$PHAR_EXTENSION" -d "extension=$DOM_EXTENSION" -d "extension=$FILEINFO_EXTENSION" "$COMPOSER_PHAR" install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 "$PHP" artisan migrate --force
 if [[ ! -f "$DEPLOYED_FILE" ]]; then
     "$PHP" artisan db:seed --force
@@ -59,6 +61,7 @@ fi
 
 mkdir -p "$WEB_ROOT"
 cp -a "$APP_DIR/public/." "$WEB_ROOT/"
+cp /opt/alt/default_php_ini/php84.ini "$WEB_ROOT/php.ini"
 cp "$APP_DIR/deploy/cpanel-index.php" "$WEB_ROOT/index.php"
 cat > "$WEB_ROOT/.htaccess" <<'HTACCESS'
 <FilesMatch "\\.(php|html)$">
@@ -68,6 +71,10 @@ cat > "$WEB_ROOT/.htaccess" <<'HTACCESS'
 <FilesMatch "^\\.">
     Require all denied
 </FilesMatch>
+
+<Files "php.ini">
+    Require all denied
+</Files>
 
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
